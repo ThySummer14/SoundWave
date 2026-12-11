@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoundWave</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Draggable Title Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="brand-dot"></span>
+        <span class="brand-name">SoundWave</span>
+        <span class="brand-tag" id="active-count">0 来源</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-demo" title="演示声源（无声时体验交互动效）" aria-label="演示模式">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.7L12 3z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-reset" title="重置全部应用音量到 100%" aria-label="重置音量">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+        <button class="icon-btn active" id="btn-pin" title="已固定为悬浮窗 / 点击切换自动收起" aria-label="固定悬浮窗">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17v5"/>
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-hide" title="收起到菜单栏" aria-label="收起">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Master Output Stage -->
+    <section class="master-card">
+      <canvas id="master-canvas" class="master-canvas"></canvas>
+      <div class="master-content">
+        <div class="master-top">
+          <div class="device-select-wrap">
+            <span class="device-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+            </span>
+            <select id="device-select" class="device-select" title="选择输出设备"></select>
+            <span class="select-chevron">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </span>
+          </div>
+          <span class="master-pct" id="master-pct">100%</span>
+        </div>
+
+        <div class="master-slider-row">
+          <button class="mute-pill" id="btn-master-mute" title="系统静音">
+            <svg class="icon-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <div class="master-track" id="master-track">
+            <div class="master-fill" id="master-fill"></div>
+            <div class="master-thumb" id="master-thumb"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Label -->
+    <div class="section-header">
+      <span class="section-title">应用音量</span>
+      <span class="section-tip">双击滑块恢复 100%</span>
+    </div>
+
+    <!-- Per-App Mixer List -->
+    <main class="apps-scroll" id="apps-scroll">
+      <div id="apps-list" class="apps-list"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-orb">
+          <div class="orb-ring"></div>
+          <div class="orb-ring orb-ring-2"></div>
+          <div class="orb-core">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+        </div>
+        <p class="empty-title">等待音频来源</p>
+        <p class="empty-sub">在任意应用中播放音乐、视频或会议语音，它将立即出现在这里供你独立调节。</p>
+        <button class="demo-cta" id="btn-empty-demo">体验演示声源</button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <span class="footer-hint">支持 0%–150% 增益 · 拖过 100% 触发超载增强</span>
+      <span class="footer-mode" id="footer-status">就绪</span>
+    </footer>
+  </div>
+
+  <script src="/effects.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
